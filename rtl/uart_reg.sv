@@ -11,7 +11,7 @@ module uart_reg #(
     input logic[7:0] rx,
     input logic tx_busy, rx_busy,
     input logic tx_full, tx_done, rx_done,
-    input logic rx_empty, rx_full,
+    input logic rx_empty, rx_full, tx_empty,
     output logic[DATA_WIDTH-1:0] rdata,
     output logic rderr,
     output logic wrerr,
@@ -47,12 +47,16 @@ module uart_reg #(
     logic[2:0] uart_ovs;
     logic[5:0] uart_irq_enable;
     logic[5:0] uart_irq_clear;
+    logic[31:0] uart_status;
   
 
     assign r_offset = raddr[5:0];
     assign w_offset = waddr[5:0];
 
-    
+    always_comb begin
+        uart_status = '0;
+        uart_status = {rx_empty, rx_full, rx_busy, tx_empty, tx_full, tx_busy};
+    end
     assign busy = rx_busy || tx_busy;
     //assign wrerr = (wen && busy) && w_offset != TDR;
 
@@ -96,6 +100,7 @@ module uart_reg #(
                         else wrerr <= 1;
                     CFG: if(!busy) uart_cfg <= wdata[2:1]; else wrerr <= 1;
                     OVS: if(!busy) uart_ovs <= wdata[1:0]; else wrerr <= 1;
+                    STT: wrerr <= 1;
                     IRQC: uart_irq_clear <= wdata[5:0];
                     IRQE: uart_irq_enable <= wdata[5:0];
                     default: wrerr <= 1;
@@ -114,6 +119,7 @@ module uart_reg #(
                          end
                           else rderr <= 1 ;
                     TDR: rdata <= {24'd0, uart_tdr};
+                    STT: rdata <= uart_status;
                     CFG: rdata <= {29'd0, uart_cfg};
                     OVS: rdata <= {30'd0, uart_ovs};
                     default: rderr <= 1;

@@ -33,7 +33,7 @@ module uart_top#(
     logic reg_wr_en;
     logic reg_rd_en;
     logic reg_wr_err;
-    logic red_rd_err;
+    logic reg_rd_err;
     logic[ADDR_WIDTH-1:0] reg_wr_addr;
     logic[DATA_WIDTH-1:0] reg_wr_data;
     logic[ADDR_WIDTH-1:0] reg_rd_addr;
@@ -59,7 +59,7 @@ module uart_top#(
     logic tx_half_tick;
 
 
-    assign tx_start = !tx_busy && !tx_empty && uart_cfg[0];
+    assign tx_start = !tx_done && !tx_busy && !tx_empty && uart_cfg[0] ;
 
 
 
@@ -107,14 +107,16 @@ module uart_top#(
         .raddr(reg_rd_addr),
         .wen(reg_wr_en),
         .ren(reg_rd_en),
+        .rx(rx_fifo_dout),
         .tx_busy(tx_busy),
         .rx_busy(rx_busy),
         .tx_full(tx_full),
+        .tx_empty(tx_empty),
         .rx_empty(rx_empty),
         .rx_full(rx_full),
         .tx_done(tx_done),
         .rx_done(rx_done),
-        .rdata(RDATA),
+        .rdata(reg_rd_data),
         .rderr(reg_rd_err),
         .wrerr(reg_wr_err),
         .clocks_per_bit(clocks_per_bit),
